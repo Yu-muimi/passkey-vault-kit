@@ -1,4 +1,4 @@
-# passkey-vault-kit（pkvault）
+# passkey-vault-kit（pkvault）　※Includes E2EE databases. Legacy version. Released `passkey-vault-kit-V2` (`pkvault2`) (does not include E2EE).
 
 **パスキーだけでログインし、中身は端末で暗号化して預かる仕組み**を、ほかのアプリに組み込むための開発用の部品です。
 栞（shiori）で作って確かめた仕組みを、アプリに依存しない形に取り出しました。
