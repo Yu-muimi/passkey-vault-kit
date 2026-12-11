@@ -59,7 +59,8 @@ class PasskeyVault:
             SESSION_COOKIE_NAME=c.cookie_name,
             PERMANENT_SESSION_LIFETIME=timedelta(days=max(tuple(c.session_days) + (1,))),
         )
-        app.config.setdefault("MAX_CONTENT_LENGTH", 20 * 1024 * 1024)
+        if not app.config.get("MAX_CONTENT_LENGTH"):   # Flask は初めから None を入れているので、setdefault では効かない
+            app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024
         app.extensions[EXT] = self
         app.teardown_appcontext(close_db)
         # 順番に意味がある：掃除 → CSRF の確認 → ホスト名の確認

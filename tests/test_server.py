@@ -25,7 +25,8 @@ from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.dirname(__file__))
 from serve import make_app  # noqa: E402
-from pkvault import store  # noqa: E402
+from flask import Flask  # noqa: E402
+from pkvault import Config, PasskeyVault, store  # noqa: E402
 
 H = {"X-PKV": "1"}
 ORIGIN = "http://localhost"
@@ -218,6 +219,13 @@ try:
     check(c.get("/api/vault/sync?since=-5").status_code == 200 and c.get("/api/vault/sync?since=99999999999999999999").status_code == 200, "変な since でも落ちない")
     many = [{"kind": "tag", "id": f"t{i}", "base": 0, "blob": blob(10)} for i in range(51)]
     check(push(c, many).status_code == 400 and not sql("SELECT 1 FROM records WHERE kind='tag'"), "件数の上限を超える保存は、まるごと断る")
+    check(app.config["MAX_CONTENT_LENGTH"] == 20 * 1024 * 1024, "送信の上限は既定で 20MB")
+    big = b'{"changes": []' + b" " * (21 * 1024 * 1024) + b"}"
+    check(c.post("/api/vault/push", data=big, content_type="application/json", headers=H).status_code == 413, "20MB を超える送信は 413 で断る")
+    app_max = Flask(__name__)
+    app_max.config["MAX_CONTENT_LENGTH"] = 50 * 1024 * 1024
+    PasskeyVault(app_max, Config(app_name="試験", data_dir=os.path.join(TMP, "maxlen"), record_kinds={"note": 1}, crypto_prefix="test/v1", backup=False))
+    check(app_max.config["MAX_CONTENT_LENGTH"] == 50 * 1024 * 1024, "アプリが先に決めた上限は書き換えない")
     check(push(c, [{"kind": "note", "id": "a1", "base": 1, "deleted": True}]).json["applied"][0]["ver"] == 2, "消すと版が上がる")
     sy = c.get("/api/vault/sync?since=1").json
     check(any(x["id"] == "a1" and x["deleted"] for x in sy["records"]), "消した印は差分で伝わる")

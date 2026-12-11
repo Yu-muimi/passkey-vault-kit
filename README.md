@@ -32,7 +32,7 @@ MIT licensed. Not independently audited.
 | `static/pkvault/pkvault-store.js` | 暗号化した記録の同期（差分・重なりの混ぜ方・すり替えの拒否・端末の控え） |
 | `static/pkvault/pkvault-ui.js` `.css` | 画面の部品（ログイン・登録・復旧・設定）。使わずに自分で作ってもよい |
 | `sample/` | 見本：暗号化されたメモ帳 |
-| `tests/` | 試験（サーバー71項目・通し40項目・暗号15項目） |
+| `tests/` | 試験（サーバー74項目・通し40項目・暗号15項目） |
 
 DB の表：`users` `credentials` `auth_log` `pow_used` `vault_keys` `devices` `records` `settings`（`pkvault/store.py`）。
 
@@ -219,7 +219,7 @@ node tests/test_e2e.mjs
 node tests/test_crypto.mjs
 ```
 
-- `test_server.py`：71項目。
+- `test_server.py`：74項目。
   - CSRF・チャレンジの使い回し・別のサイトの答え・ほかの人の記録・上限・版
   - 本人確認・ログインの期間・端末のログアウト・物理キー
   - 復旧の総当たり対策（作業証明・ID ごと・ネットワークごと・IPv6 /64）・送り元の偽装・ホスト名
